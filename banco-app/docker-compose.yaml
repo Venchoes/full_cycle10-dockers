@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:13
+    env_file: .env
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - banco-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  api-transacoes:
+    build: ./api-transacoes
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    restart: always
+    networks:
+      - banco-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  servico-query:
+    build: ./servico-query
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+    restart: always
+    networks:
+      - banco-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+networks:
+  banco-network:
+    driver: bridge
